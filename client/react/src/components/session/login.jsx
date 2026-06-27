@@ -1,6 +1,6 @@
 import { useActionState } from "react";
 import axios from "axios";
-import Dash from "./dash";
+import Dash from "./Dash";
 
 async function handleLogin(prevState, formData) {
     const email = formData.get("email");

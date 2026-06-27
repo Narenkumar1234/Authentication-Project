@@ -1,7 +1,6 @@
 import { useActionState } from "react";
 import axios from "axios";
-import Dash from "./dash";
-import DashJwt from "./DashJwt";
+import DashRefresh from "./DashRefresh";
 
 async function handleLogin(prevState, formData) {
     const email = formData.get("email");
@@ -12,8 +11,8 @@ async function handleLogin(prevState, formData) {
     }
 
     try {
-        var resp = await axios.post("http://localhost:3000/loginjwt", { email, password })
-        sessionStorage.setItem("token", resp.data?.token)
+        var resp = await axios.post("http://localhost:3000/loginCookieRefresh", { email, password })
+        sessionStorage.setItem("accessToken", resp.data?.accessToken)
     } catch (e) {
         return {
             error: e.toString()
@@ -25,13 +24,13 @@ async function handleLogin(prevState, formData) {
     };
 }
 
-const LoginJwt = () => {
+const LoginRefresh = () => {
 
     const [state, formAction, isPending] = useActionState(handleLogin, { error: null, success: null });
 
     return (
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold text-indigo-300 mb-5">Login <span className="text-xs text-gray-500 font-normal">(JWT)</span></h2>
+            <h2 className="text-xl font-semibold text-indigo-300 mb-5">Login <span className="text-xs text-gray-500 font-normal">(Access & Refresh)</span></h2>
             <form action={formAction} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                     <label htmlFor="email" className="text-sm text-gray-400">Email</label>
@@ -50,11 +49,11 @@ const LoginJwt = () => {
                     {isPending ? "Logging in..." : "Log In"}
                 </button>
 
-                {state?.success && <DashJwt />}
+                {state?.success && <DashRefresh />}
                 {state?.error && <p className="text-red-400 text-sm">{state.error}</p>}
             </form>
         </div>
     )
 }
 
-export default LoginJwt;
+export default LoginRefresh;

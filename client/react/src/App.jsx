@@ -1,8 +1,9 @@
 import './App.css'
 import Signup from './components/Signup'
-import Login from './components/login'
+import Login from './components/session/login'
 import axios from 'axios'
-import LoginJwt from './components/loginjwt'
+import LoginJwt from './components/jwt/loginjwt'
+import LoginRefresh from './loginRefresh'
 
 axios.defaults.withCredentials = true;
 
@@ -14,6 +15,7 @@ function App() {
         <Signup />
         <Login />
         <LoginJwt />
+        <LoginRefresh />
       </div>
     </div>
   )
