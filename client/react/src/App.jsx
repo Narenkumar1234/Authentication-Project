@@ -1,26 +1,31 @@
-import './App.css'
-import Signup from './components/Signup'
-import Login from './components/session/login'
-import axios from 'axios'
-import LoginJwt from './components/jwt/loginjwt'
-import { LoginOauth2 } from './components/oauth2/loginOauth2'
-import LoginRefresh from './components/access-refresh/loginRefresh'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import { LoggerProvider } from './context/LoggerContext';
+import Layout from './components/layout/Layout';
+import SessionAuth from './pages/SessionAuth';
+import JwtAuth from './pages/JwtAuth';
+import RefreshAuth from './pages/RefreshAuth';
+import OAuthAuth from './pages/OAuthAuth';
+import './App.css';
 
 axios.defaults.withCredentials = true;
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col items-center py-12 px-4 gap-8">
-      <h1 className="text-3xl font-bold text-indigo-400 tracking-tight">Auth Learning Project</h1>
-      <div className="flex flex-col gap-6 w-full max-w-md">
-        <Signup />
-        <Login />
-        <LoginJwt />
-        <LoginRefresh />
-        <LoginOauth2 />
-      </div>
-    </div>
-  )
+    <BrowserRouter>
+      <LoggerProvider>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Navigate to="/session" replace />} />
+            <Route path="session" element={<SessionAuth />} />
+            <Route path="jwt" element={<JwtAuth />} />
+            <Route path="refresh" element={<RefreshAuth />} />
+            <Route path="oauth" element={<OAuthAuth />} />
+          </Route>
+        </Routes>
+      </LoggerProvider>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;

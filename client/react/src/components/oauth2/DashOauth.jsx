@@ -1,15 +1,24 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useLogger } from "../../context/LoggerContext";
 
 const DashOauth = () => {
     const [user, setUser] = useState(null);
+    const { addLog } = useLogger();
 
     useEffect(() => {
         const getData = async () => {
             try {
+                addLog({ text: `GET /auth/me`, from: "Client", to: "Server", status: "network" });
                 const response = await axios.get("http://localhost:3000/auth/me");
-                setUser(response.data);
+                if (response.data) {
+                    setTimeout(() => addLog({ text: `Return Profile Data`, from: "Server", to: "Client", status: "success" }), 400);
+                    setUser(response.data);
+                } else {
+                    addLog({ text: `Not logged in`, from: "Server", to: "Client", status: "info" });
+                }
             } catch (err) {
+                addLog({ text: `Error fetching user`, from: "Server", to: "Client", status: "error" });
                 console.error("Error fetching user data", err);
             }
         }
