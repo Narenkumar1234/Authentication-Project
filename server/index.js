@@ -7,6 +7,10 @@ const session = require("express-session");
 const jwt = require("jsonwebtoken");
 const port = 3000;
 const cookieParser = require("cookie-parser");
+const passport = require('passport');
+const GitHubStrategy = require('passport-github2').Strategy
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
+
 
 const SESSION_SECRET = 'some-safe-secret';
 const JWT_BEARER_SECRET = "MY SECRET IS NAREN"
@@ -31,9 +35,66 @@ app.use(session({
     cookie: { secure: false }  // Set to true if using HTTPS (leave false for localhost)
 }));
 
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.serializeUser((user, done) => {
+    done(null, user);
+});
+passport.deserializeUser((obj, done) => {
+    done(null, obj);
+});
+
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL
 })
+
+
+passport.use(new GitHubStrategy({
+    clientID: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+    callbackURL: "http://localhost:3000/auth/github/callback",
+}, async function (accessToken, refreshToken, profile, done) {
+    try {
+        const dbResult = await pool.query(`SELECT id, email FROM users WHERE email = ($1)`, [profile.username])
+        if (dbResult.rows.length > 0) {
+            return done(null, profile);
+        } else {
+            try {
+                const dbResult = await pool.query(`INSERT INTO users (email) VALUES ($1) RETURNING *`, [profile.username])
+                return done(null, profile);
+            } catch (e) {
+                return done(e);
+            }
+        }
+    } catch (e) {
+        return done(e);
+    }
+}));
+
+passport.use(new GoogleStrategy({
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: "http://localhost:3000/auth/google/callback"
+
+}, async function (accessToken, refreshToken, profile, done) {
+    try {
+        const dbResult = await pool.query(`SELECT id, email FROM users WHERE email = ($1)`, [profile.emails[0].value])
+        if (dbResult.rows.length > 0) {
+            return done(null, profile);
+        } else {
+            try {
+                await pool.query(`INSERT INTO users (email) VALUES ($1) RETURNING *`, [profile.emails[0].value])
+                return done(null, profile);
+            } catch (e) {
+                return done(e);
+            }
+        }
+    } catch (e) {
+        return done(e);
+    }
+}))
+
 
 const requireLogin = (req, res, next) => {
     if (req.session && req.session.userId) {
@@ -243,6 +304,34 @@ app.get("/refresh", (req, res) => {
     }
 })
 
+app.get('/auth/github',
+    passport.authenticate('github', { scope: 'user:email' })
+);
+
+app.get('/auth/github/callback',
+    passport.authenticate('github', { failureRedirect: 'http://localhost:5173/login' }),
+    (req, res) => {
+        res.redirect('http://localhost:5173/');
+    }
+);
+
+app.get('/auth/google',
+    passport.authenticate('google', { scope: ['profile', 'email'] })
+);
+
+app.get('/auth/google/callback',
+    passport.authenticate('google', { failureRedirect: 'http://localhost:5173/login' }),
+    function (req, res) {
+        res.redirect('http://localhost:5173/');
+    }
+);
+
+app.get('/auth/me', (req, res) => {
+    res.json(req.user || null);
+});
+
 app.listen(port, () => {
     console.log("hello i am listening on ", port);
 })
+
+

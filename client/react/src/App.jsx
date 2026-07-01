@@ -3,7 +3,8 @@ import Signup from './components/Signup'
 import Login from './components/session/login'
 import axios from 'axios'
 import LoginJwt from './components/jwt/loginjwt'
-import LoginRefresh from './loginRefresh'
+import { LoginOauth2 } from './components/oauth2/loginOauth2'
+import LoginRefresh from './components/access-refresh/loginRefresh'
 
 axios.defaults.withCredentials = true;
 
@@ -16,6 +17,7 @@ function App() {
         <Login />
         <LoginJwt />
         <LoginRefresh />
+        <LoginOauth2 />
       </div>
     </div>
   )
