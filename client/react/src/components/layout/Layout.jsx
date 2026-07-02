@@ -1,5 +1,5 @@
 import { Outlet, NavLink } from 'react-router-dom';
-import SequenceDiagram from './SequenceDiagram';
+import AuthInspector from './AuthInspector';
 import { Key, FileJson, RefreshCw, Globe } from 'lucide-react';
 
 export default function Layout() {
@@ -39,8 +39,8 @@ export default function Layout() {
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-                <div className="flex-1 p-8 lg:p-12 flex items-center justify-center">
-                    <div className="max-w-2xl mx-auto w-full">
+                <div className="flex-1 p-8 lg:p-12 flex items-center justify-start lg:justify-center">
+                    <div className="max-w-5xl mx-auto w-full">
                         <Outlet />
                     </div>
                 </div>
@@ -48,7 +48,7 @@ export default function Layout() {
 
             {/* Terminal/Inspector Area */}
             <div className="w-96 hidden lg:block border-l border-gray-800 bg-gray-950 shadow-2xl relative z-10">
-                <SequenceDiagram />
+                <AuthInspector />
             </div>
         </div>
     );
