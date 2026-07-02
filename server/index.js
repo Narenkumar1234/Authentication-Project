@@ -304,6 +304,14 @@ app.get("/refresh", (req, res) => {
     }
 })
 
+app.post("/logout", (req, res) => {
+    req.session.destroy(err => {
+        if (err) return res.status(500).json({ state: "error destroying session" });
+        res.clearCookie('connect.sid');
+        return res.json({ state: "success" });
+    });
+});
+
 app.get('/auth/github',
     passport.authenticate('github', { scope: 'user:email' })
 );

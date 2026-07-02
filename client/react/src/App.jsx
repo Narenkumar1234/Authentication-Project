@@ -111,11 +111,15 @@ function App() {
         <AxiosLoggerInterceptor />
         <Routes>
           <Route path="/" element={<Layout />}>
-            <Route index element={<Navigate to="/session" replace />} />
-            <Route path="session" element={<SessionAuth />} />
-            <Route path="jwt" element={<JwtAuth />} />
-            <Route path="refresh" element={<RefreshAuth />} />
-            <Route path="oauth" element={<OAuthAuth />} />
+            <Route index element={<Navigate to="/session/intro" replace />} />
+            <Route path="session" element={<Navigate to="/session/intro" replace />} />
+            <Route path="session/:step" element={<SessionAuth />} />
+            <Route path="jwt" element={<Navigate to="/jwt/intro" replace />} />
+            <Route path="jwt/:step" element={<JwtAuth />} />
+            <Route path="refresh" element={<Navigate to="/refresh/intro" replace />} />
+            <Route path="refresh/:step" element={<RefreshAuth />} />
+            <Route path="oauth" element={<Navigate to="/oauth/intro" replace />} />
+            <Route path="oauth/:step" element={<OAuthAuth />} />
           </Route>
         </Routes>
       </LoggerProvider>
