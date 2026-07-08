@@ -1,0 +1,262 @@
+@import "tailwindcss";
+
+/* ============================================================
+   AUTHVIZ DESIGN SYSTEM
+   Dark-first, modern flat design with accent color per auth type
+   ============================================================ */
+
+@theme {
+  /* ── Base Palette ── */
+  --color-surface-0: #0a0e1a;       /* Deepest background */
+  --color-surface-1: #0f172a;       /* Page background (slate-900) */
+  --color-surface-2: #1e293b;       /* Card/panel background (slate-800) */
+  --color-surface-3: #334155;       /* Elevated surface (slate-700) */
+  --color-border: #1e293b;          /* Default border */
+  --color-border-subtle: #334155;   /* Subtle border */
+
+  /* ── Text ── */
+  --color-text-primary: #f1f5f9;    /* slate-100 */
+  --color-text-secondary: #94a3b8;  /* slate-400 */
+  --color-text-muted: #64748b;      /* slate-500 */
+
+  /* ── Auth-Type Accent Colors ── */
+  --color-session: #10b981;         /* emerald-500 — Session Auth */
+  --color-session-dim: #065f46;     /* emerald-900 */
+  --color-jwt: #06b6d4;             /* cyan-500 — JWT Bearer */
+  --color-jwt-dim: #164e63;         /* cyan-900 */
+  --color-refresh: #f59e0b;         /* amber-500 — Refresh Tokens */
+  --color-refresh-dim: #78350f;     /* amber-900 */
+  --color-oauth: #f43f5e;           /* rose-500 — OAuth2 */
+  --color-oauth-dim: #881337;       /* rose-900 */
+
+  /* ── Semantic Colors ── */
+  --color-success: #22c55e;
+  --color-error: #ef4444;
+  --color-warning: #eab308;
+  --color-info: #3b82f6;
+
+  /* ── Status Code Colors ── */
+  --color-status-2xx: #22c55e;      /* Green for success */
+  --color-status-3xx: #3b82f6;      /* Blue for redirect */
+  --color-status-4xx: #ef4444;      /* Red for client error */
+
+  /* ── Fonts ── */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ── Spacing ── */
+  --spacing-panel: 1rem;
+
+  /* ── Radius ── */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-1);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+/* ============================================================
+   GLASSMORPHISM UTILITIES
+   ============================================================ */
+
+.glass {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.glass-strong {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+/* ============================================================
+   ANIMATED BACKGROUND GRID
+   ============================================================ */
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-grid-dense {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ============================================================
+   GLOW EFFECTS (per auth type)
+   ============================================================ */
+
+.glow-session {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.15), 0 0 60px rgba(16, 185, 129, 0.05);
+}
+
+.glow-jwt {
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.15), 0 0 60px rgba(6, 182, 212, 0.05);
+}
+
+.glow-refresh {
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.15), 0 0 60px rgba(245, 158, 11, 0.05);
+}
+
+.glow-oauth {
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.15), 0 0 60px rgba(244, 63, 94, 0.05);
+}
+
+/* ============================================================
+   CODE BLOCK OVERRIDES
+   ============================================================ */
+
+.code-block pre {
+  font-family: var(--font-mono) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.6 !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 1rem !important;
+  margin: 0 !important;
+}
+
+/* ============================================================
+   DEVTOOLS PANEL STYLES
+   ============================================================ */
+
+.devtools-tab {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-muted);
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+
+.devtools-tab:hover {
+  color: var(--color-text-secondary);
+}
+
+.devtools-tab-active {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-info);
+}
+
+/* ============================================================
+   REACT FLOW OVERRIDES
+   ============================================================ */
+
+.react-flow__background {
+  background-color: var(--color-surface-0) !important;
+}
+
+.react-flow__minimap {
+  background-color: var(--color-surface-2) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.react-flow__controls {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: var(--color-surface-2) !important;
+  border-bottom-color: var(--color-border) !important;
+  fill: var(--color-text-secondary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: var(--color-surface-3) !important;
+}
+
+/* ============================================================
+   ANIMATION UTILITIES
+   ============================================================ */
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.05) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
