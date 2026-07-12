@@ -10,6 +10,7 @@ const cookieParser = require("cookie-parser");
 const passport = require('passport');
 const GitHubStrategy = require('passport-github2').Strategy
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
+const crypto = require("crypto");
 
 
 const SESSION_SECRET = 'some-safe-secret';
@@ -160,6 +161,7 @@ app.post('/signup', async (req, res) => {
     }
 })
 
+// session storage methods
 app.post("/login", async (req, res) => {
     const { email, password } = req.body;
     try {
@@ -304,6 +306,7 @@ app.get("/refresh", (req, res) => {
     }
 })
 
+// Sign in methods
 app.get('/auth/github',
     passport.authenticate('github', { scope: 'user:email' })
 );
@@ -328,6 +331,55 @@ app.get('/auth/google/callback',
 
 app.get('/auth/me', (req, res) => {
     res.json(req.user || null);
+});
+
+app.post('/auth/otp/request', async (req, res) => {
+    const code = crypto.randomInt(100000, 1000000).toString();
+    try {
+        const result = await pool.query(
+            `UPDATE users SET otp_code = $1, otp_expires_at = $2 WHERE email = $3 RETURNING id`, 
+            [code, new Date(Date.now() + 5 * 60 * 1000), req.body.email]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ code: 404, state: "user not found" });
+        }
+        console.log(`[OTP Sent]: ${code}`);
+        res.json({ code: 200, state: "otp sent" });
+    } catch (e) {
+        res.status(500).send(e);
+    }
+});
+
+app.post('/auth/otp/verify', async (req, res) => {
+    try {
+        const checkUser = await pool.query(`SELECT id, otp_code, otp_expires_at from users where email = $1`, [req.body.email]);
+
+        if (!checkUser.rows.length) {
+            return res.status(404).json({ state: "user not found" });
+        }
+
+        const user = checkUser.rows[0];
+
+        if (user.otp_code !== req.body.code) {
+            return res.json({ code: 400, state: "invalid otp" });
+        }
+
+        if (new Date() > new Date(user.otp_expires_at)) {
+            return res.json({ code: 400, state: "otp expired" });
+        }
+
+        req.session.userId = user.id;
+
+        await pool.query(
+            `UPDATE users SET otp_code = NULL, otp_expires_at = NULL WHERE id = $1`,
+            [user.id]
+        );
+
+        return res.json({ code: 200, state: "success" });
+
+    } catch (e) {
+        res.send(e);
+    }
 });
 
 app.listen(port, () => {
